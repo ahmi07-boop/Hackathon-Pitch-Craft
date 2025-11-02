@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>Pitch-Craft | AI Startup Partner ⚡</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+:root {--primary:#6c63ff;--accent:#9b6bff;--bg:#0b0b15;--text:#e5e7eb;--muted:#9ca3af;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;position:relative;}
+body::before{content:"";position:fixed;top:0;left:0;right:0;bottom:0;border:3px solid transparent;border-radius:16px;box-shadow:0 0 15px 3px rgba(108,99,255,0.4),0 0 35px 10px rgba(155,107,255,0.25);animation:rotateBorder var(--speed,12s) linear infinite;pointer-events:none;z-index:1000;}
+@keyframes rotateBorder{0%{box-shadow:0 0 15px 3px #6c63ff,0 0 35px 10px #9b6bff;transform:rotate(0deg);}100%{box-shadow:0 0 15px 3px #9b6bff,0 0 35px 10px #6c63ff;transform:rotate(360deg);}}
+header{display:flex;justify-content:space-between;align-items:center;padding:1rem 2rem;background:rgba(20,20,35,0.8);backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,0.1);position:relative;z-index:1001;}
+.logo{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;background:rgba(255,255,255,.15);font-weight:700;}
+header h1{font-size:1.3rem;display:flex;align-items:center;gap:10px;}
+nav{display:flex;align-items:center;gap:1.5rem;}
+nav button{background:transparent;border:0;color:#fff;cursor:pointer;font-size:1rem;font-weight:500;transition:color .2s;}
+nav button:hover{color:var(--accent);}
+.dropdown{position:absolute;top:100%;background:#000;border-radius:8px;box-shadow:0 4px 20px rgba(0,0,0,.4);display:none;flex-direction:column;min-width:160px;}
+.dropdown button{text-align:left;padding:10px 16px;border:0;border-bottom:1px solid rgba(255,255,255,.05);background:transparent;color:#fff;font-size:1rem;cursor:pointer;}
+.dropdown button:hover{background:rgba(108,99,255,0.25);}
+#speedControl{background:#000;border:1px solid rgba(255,255,255,0.2);color:white;border-radius:8px;padding:6px 10px;font-size:0.9rem;}
+main{padding:2rem;max-width:1024px;margin:auto;position:relative;z-index:1;}
+section{display:none;background:rgba(255,255,255,0.05);border-radius:12px;padding:1.5rem;box-shadow:0 4px 25px rgba(0,0,0,0.2);animation:fadeIn .4s ease;}
+.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+input,textarea,select,button{width:100%;padding:.8rem;margin:.6rem 0;border:1px solid rgba(255,255,255,0.2);border-radius:8px;background:#000;color:#fff;}
+.btn{padding:.7rem 1.2rem;border-radius:10px;cursor:pointer;font-weight:600;border:0;}
+.primary{background:linear-gradient(90deg,var(--primary),var(--accent));color:#fff;}
+.ghost{background:transparent;border:1px solid rgba(255,255,255,0.2);color:#fff;}
+.pitch-card{padding:1rem;background:rgba(255,255,255,0.07);border-radius:10px;margin-bottom:10px;}
+.color-box{width:40px;height:40px;border-radius:6px;}
+.flex{display:flex;gap:.6rem;flex-wrap:wrap;}
+.loader{text-align:center;color:var(--primary);font-weight:600;animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:0.5;}50%{opacity:1;}}
+</style>
+</head>
+<body>
+<header>
+  <div style="display:flex;align-items:center;gap:10px">
+    <div class="logo">⚡</div><h1>Pitch-Craft</h1>
+  </div>
+  <nav>
+    <button onclick="showPage('dashboard')">Dashboard</button>
+    <div style="position:relative;">
+      <button onclick="toggleDropdown()">Create ▼</button>
+      <div id="createDropdown" class="dropdown">
+        <button onclick="editMode()">Edit</button>
+        <button onclick="exportCurrent()">Export PDF</button>
+        <button onclick="deleteCurrent()">Delete</button>
+        <button onclick="copyCurrent()">Copy Link</button>
+      </div>
+    </div>
+    <button onclick="showPage('colors')">Colors</button>
+    <button onclick="logout()">Logout</button>
+  </nav>
+  <select id="speedControl" onchange="changeSpeed(this.value)">
+    <option value="12s">Normal</option>
+    <option value="20s">Slow</option>
+    <option value="6s">Fast</option>
+  </select>
+</header>
+<main>
+  <section id="page-auth" class="active">
+    <h2>Welcome to Pitch-Craft</h2>
+    <p class="muted">Your AI-powered startup partner.</p>
+    <input id="auth-name" placeholder="Your name" />
+    <button class="btn primary" onclick="login()">Continue</button>
+  </section>
+  <section id="page-dashboard">
+    <h2>Dashboard</h2>
+    <input id="searchBar" placeholder="Search your pitches...">
+    <div id="pitches"></div>
+  </section>
+  <section id="page-create">
+    <h2>Create or Edit Pitch</h2>
+    <label>Language</label>
+    <select id="language">
+      <option value="english">English</option>
+      <option value="roman_urdu">Roman Urdu</option>
+      <option value="fr">French</option>
+      <option value="de">German</option>
+      <option value="zh">Chinese</option>
+      <option value="ja">Japanese</option>
+    </select>
+    <textarea id="idea" placeholder="Describe your startup idea..."></textarea>
+    <select id="audience">
+      <option value="">Select Target Audience</option>
+      <option>Students</option>
+      <option>Professionals</option>
+      <option>Entrepreneurs</option>
+      <option>Businesses</option>
+      <option>Developers</option>
+      <option>Designers</option>
+    </select>
+    <div class="flex">
+      <button class="btn primary" onclick="generatePitch()">Generate Pitch</button>
+      <button class="btn ghost" onclick="clearCreate()">Clear</button>
+    </div>
+    <h4>Palette Preview</h4>
+    <div id="selectedPalette" class="flex"></div>
+  </section>
+  <section id="page-result">
+    <h2>Generated Pitch</h2>
+    <div id="loading" class="loader" style="display:none;">Generating...</div>
+    <input id="genName" placeholder="Startup Name" />
+    <input id="genTagline" placeholder="Tagline" />
+    <textarea id="genPitch" rows="6" placeholder="Pitch"></textarea>
+    <textarea id="genProblem" rows="3" placeholder="Problem this startup solves"></textarea>
+    <textarea id="genSolution" rows="3" placeholder="Solution it offers"></textarea>
+    <textarea id="genUVP" rows="3" placeholder="Unique Value Proposition"></textarea>
+    <div id="resultPalette" class="flex"></div>
+    <div class="flex">
+      <button class="btn primary" id="savePitchBtn">Save</button>
+      <button class="btn ghost" id="exportPdfBtn">Export PDF</button>
+    </div>
+  </section>
+  <section id="page-colors">
+    <h2>Color Palette</h2>
+    <input id="brandKeywords" placeholder="Keywords (trustworthy, fun...)" />
+    <button class="btn primary" onclick="generateColors()">Generate Palette</button>
+    <div id="palette" class="flex" style="margin-top:1rem;"></div>
+  </section>
+</main>
+<script>
+function toggleDropdown(){const dd=document.getElementById('createDropdown');dd.style.display=dd.style.display==='flex'?'none':'flex';}
+function changeSpeed(v){document.body.style.setProperty('--speed',v);}
+function user(){return JSON.parse(localStorage.getItem('pc_user')||'null');}
+function pitches(){return JSON.parse(localStorage.getItem('pc_pitches')||'[]');}
+function savePitches(l){localStorage.setItem('pc_pitches',JSON.stringify(l));}
+function login(){const n=document.getElementById('auth-name').value.trim();if(!n)return alert('Enter your name');localStorage.setItem('pc_user',JSON.stringify({n}));showPage('dashboard');}
+function logout(){localStorage.removeItem('pc_user');showPage('auth');}
+function showPage(p){document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));document.getElementById('page-'+p)?.classList.add('active');if(p==='dashboard') loadDashboard();}
+let currentPalette=[];
+function generateColors(){const base=['#6c63ff','#ff6b6b','#4ade80','#facc15','#0ea5e9','#f43f5e'];currentPalette=base.sort(()=>Math.random()-.5).slice(0,4);renderPalette('palette',currentPalette);renderPalette('selectedPalette',currentPalette);}
+function renderPalette(id,arr){const el=document.getElementById(id);el.innerHTML=arr.length?arr.map(c=>`<div class='color-box' style='background:${c}'></div>`).join(''):'<p>No colors</p>';}
+
+async function callAI(idea,audience,language){
+  document.getElementById('loading').style.display='block';
+  await new Promise(r=>setTimeout(r,1000)); // simulate delay
+  const name = idea.split(' ')[0] + 'Labs';
+  const tagline = `Empowering ${audience||'everyone'} through innovation.`;
+  const pitch = `${name} helps ${audience||'users'} bring the idea of '${idea}' to life with cutting-edge tools and simplicity.`;
+  const problem = `${audience||'Users'} often struggle to find efficient solutions for ${idea}.`;
+  const solution = `${name} solves this by providing smart, AI-driven tools that make ${idea} simple and accessible.`;
+  const uvp = `Unlike competitors, ${name} specifically focuses on ${audience||'users'}, offering intuitive experiences and tailored support.`;
+  document.getElementById('loading').style.display='none';
+  return {name,tagline,pitch,problem,solution,uvp};
+}
+
+async function generatePitch(){
+  const idea=document.getElementById('idea').value.trim();
+  const audience=document.getElementById('audience').value;
+  const language=document.getElementById('language').value;
+  if(!idea)return alert('Enter idea');
+  const ai=await callAI(idea,audience,language);
+  document.getElementById('genName').value=ai.name;
+  document.getElementById('genTagline').value=ai.tagline;
+  document.getElementById('genPitch').value=ai.pitch;
+  document.getElementById('genProblem').value=ai.problem;
+  document.getElementById('genSolution').value=ai.solution;
+  document.getElementById('genUVP').value=ai.uvp;
+  renderPalette('resultPalette',currentPalette);
+  localStorage.setItem('latest_palette',JSON.stringify(currentPalette));
+  showPage('result');
+}
+function savePitch(){const arr=pitches();const obj={id:Date.now(),name:genName.value,tagline:genTagline.value,text:genPitch.value,problem:genProblem.value,solution:genSolution.value,uvp:genUVP.value,palette:currentPalette};arr.unshift(obj);savePitches(arr);alert('Pitch & Palette saved!');showPage('dashboard');}
+function exportPitch(p){const el=document.createElement('div');el.innerHTML=`<h1>${p.name}</h1><h3>${p.tagline}</h3><p><strong>Pitch:</strong> ${p.text}</p><p><strong>Problem:</strong> ${p.problem||''}</p><p><strong>Solution:</strong> ${p.solution||''}</p><p><strong>Unique Value:</strong> ${p.uvp||''}</p><div>${(p.palette||[]).map(x=>`<span style='display:inline-block;width:30px;height:30px;background:${x};margin:3px;border-radius:4px;'></span>`).join('')}</div>`;html2pdf().from(el).save(`${p.name}.pdf`);}
+document.getElementById('exportPdfBtn')?.addEventListener('click',()=>{const p={name:genName.value,tagline:genTagline.value,text:genPitch.value,problem:genProblem.value,solution:genSolution.value,uvp:genUVP.value,palette:currentPalette};exportPitch(p);});
+function loadDashboard(){const q=document.getElementById('searchBar').value?.toLowerCase()||'';const arr=pitches().filter(p=>p.name.toLowerCase().includes(q));const c=document.getElementById('pitches');if(!arr.length){c.innerHTML='<p>No saved pitches yet.</p>';return;}c.innerHTML=arr.map(p=>`<div class='pitch-card'><b>${p.name}</b><br>${p.tagline}<br><small>${p.text}</small><div class='flex'>${(p.palette||[]).map(x=>`<div class='color-box' style='background:${x}'></div>`).join('')}</div><div class='flex'><button class='btn ghost' onclick='exportPitch(${JSON.stringify(p)})'>Export PDF</button></div></div>`).join('');}
+document.getElementById('searchBar')?.addEventListener('input',loadDashboard);
+document.getElementById('savePitchBtn')?.addEventListener('click',savePitch);
+function editMode(){showPage('create');}
+function exportCurrent(){alert('Select a pitch from dashboard to export.');}
+function deleteCurrent(){alert('Delete pitch feature.');}
+function copyCurrent(){alert('Copy link feature.');}
+</script>
+</body>
+</html>
